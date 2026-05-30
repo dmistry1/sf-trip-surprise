@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Quiz For You ✨</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Inter:wght@300;400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #b8892a;
+      --gold-light: #e8c56a;
+      --bay: #1a3a5c;
+      --bay-light: #2a5f8f;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background: #f5f5f7;
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-x: hidden;
+    }
+
+    /* ── Aurora blobs ── */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+    }
+
+    .blob-1 {
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(220,170,60,0.28) 0%, transparent 70%);
+      top: -200px; left: -180px;
+      animation: drift1 22s ease-in-out infinite alternate;
+    }
+
+    .blob-2 {
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(100,160,240,0.22) 0%, transparent 70%);
+      bottom: -300px; right: -200px;
+      animation: drift2 28s ease-in-out infinite alternate;
+    }
+
+    .blob-3 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(160,100,220,0.14) 0%, transparent 70%);
+      top: 25%; right: -100px;
+      animation: drift3 19s ease-in-out infinite alternate;
+    }
+
+    .blob-4 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(60,180,160,0.14) 0%, transparent 70%);
+      bottom: 15%; left: 5%;
+      animation: drift4 24s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 { to { transform: translate(120px, 140px) scale(1.15); } }
+    @keyframes drift2 { to { transform: translate(-100px, -120px) scale(1.1); } }
+    @keyframes drift3 { to { transform: translate(-140px, 80px) scale(0.85); } }
+    @keyframes drift4 { to { transform: translate(80px, -60px) scale(1.2); } }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255,255,255,0.72);
+      -webkit-backdrop-filter: blur(60px) saturate(180%);
+      backdrop-filter: blur(60px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.85);
+      border-radius: 28px;
+      box-shadow:
+        0 2px 4px rgba(0,0,0,0.03),
+        0 12px 40px rgba(0,0,0,0.07),
+        0 40px 80px rgba(0,0,0,0.05);
+      padding: 3rem 2.5rem;
+      max-width: 560px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap { margin-bottom: 2.25rem; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 0.6rem;
+      font-weight: 400;
+    }
+
+    .progress-track {
+      height: 2px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--bay));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+
+    /* ── Quiz screen ── */
+    #quiz-screen { transition: opacity 0.4s ease; }
+
+    .question-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 0.65rem;
+    }
+
+    .question-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 2rem;
+      letter-spacing: -0.01em;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .option-btn {
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(0,0,0,0.07);
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      min-height: 52px;
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option-btn:hover {
+      background: rgba(255,255,255,0.9);
+      border-color: rgba(0,0,0,0.12);
+      transform: scale(1.01);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    .option-btn.selected {
+      background: rgba(26,58,92,0.07);
+      border-color: var(--bay-light);
+      color: var(--bay);
+      font-weight: 500;
+    }
+
+    .option-emoji { font-size: 1.1rem; }
+
+    .next-btn {
+      margin-top: 1.75rem;
+      width: 100%;
+      padding: 0.95rem;
+      min-height: 52px;
+      background: var(--bay);
+      color: #fff;
+      border: none;
+      border-radius: 980px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      font-size: 0.97rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.01em;
+      display: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .next-btn:hover {
+      background: var(--bay-light);
+      transform: scale(1.02);
+      box-shadow: 0 8px 28px rgba(26,58,92,0.25);
+    }
+
+    .next-btn:active { transform: scale(0.98); }
+
+    /* ── Reveal screen ── */
+    #reveal-screen {
+      display: none;
+      opacity: 0;
+      text-align: center;
+      transition: opacity 0.7s ease;
+    }
+
+    #reveal-screen.visible { opacity: 1; }
+
+    .reveal-emoji { font-size: 3.5rem; margin-bottom: 1rem; animation: bounce 0.6s ease 0.4s both; }
+
+    @keyframes bounce {
+      0%   { transform: scale(0); opacity: 0; }
+      60%  { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .reveal-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .reveal-sub {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 2.25rem;
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    /* ── Trip details card ── */
+    .trip-card {
+      background: linear-gradient(145deg, #1a3a5c 0%, #1e4f80 100%);
+      border-radius: 20px;
+      padding: 1.75rem;
+      color: #fff;
+      text-align: left;
+      margin-bottom: 1.25rem;
+    }
+
+    .trip-card-title {
+      font-size: 0.63rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.25rem;
+      font-weight: 500;
+    }
+
+    .trip-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    .detail-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .detail-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.15rem;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: 0.25rem 0;
+    }
+
+    .closing-note {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    /* ── Answer reaction particles ── */
+    .reaction-particle {
+      position: fixed;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 200;
+      animation: reaction-float 1.1s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes reaction-float {
+      0%   { transform: translate(0px, 0px)               scale(0.4) rotate(-10deg); opacity: 0; }
+      18%  { transform: translate(calc(var(--drift)*0.3), -14px) scale(1.25) rotate(6deg);  opacity: 1; }
+      100% { transform: translate(var(--drift), -78px)    scale(0.85) rotate(-4deg); opacity: 0; }
+    }
+
+    /* ── Confetti ── */
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confetti-fall linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── SF Skyline decoration ── */
+    .sf-skyline {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      height: 160px;
+    }
+
+    .sf-skyline svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1.2s ease 0.5s;
+    }
+
+    .sf-skyline.visible svg { opacity: 1; }
+
+    /* floating cable car */
+    .cable-car {
+      position: fixed;
+      top: 28%;
+      left: -80px;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      animation: cable-car-ride 8s linear 1s forwards;
+    }
+
+    @keyframes cable-car-ride {
+      0%   { left: -80px; opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 1; }
+      100% { left: calc(100vw + 80px); opacity: 0; }
+    }
+
+    /* ── Countdown ── */
+    .countdown-wrap {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(232,197,106,0.25);
+      border-radius: 14px;
+      padding: 1.25rem 1rem 1rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .countdown-title {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 0.85rem;
+      font-weight: 500;
+    }
+
+    .countdown-digits {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 52px;
+    }
+
+    .cd-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1;
+      background: rgba(255,255,255,0.10);
+      border-radius: 10px;
+      padding: 0.3rem 0.6rem;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .cd-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-top: 0.35rem;
+    }
+
+    .cd-sep {
+      font-size: 1.6rem;
+      color: rgba(255,255,255,0.3);
+      line-height: 1;
+      padding-top: 0.2rem;
+      align-self: flex-start;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      body { padding: 1rem; align-items: flex-start; padding-top: 1.5rem; }
+      .card { padding: 1.75rem 1.25rem; border-radius: 20px; }
+      .question-text { font-size: 1.3rem; }
+      .reveal-headline { font-size: 1.6rem; }
+      .cd-number { font-size: 1.5rem; min-width: 40px; }
+      .cd-unit { min-width: 40px; }
+    }
+
+    /* Extra small phones (iPhone SE, Galaxy A series) */
+    @media (max-width: 380px) {
+      .countdown-digits { gap: 0.25rem; }
+      .cd-sep { font-size: 1.2rem; }
+      .cd-number { font-size: 1.2rem; min-width: 34px; padding: 0.25rem 0.35rem; }
+      .cd-unit { min-width: 34px; }
+      .question-text { font-size: 1.2rem; }
+      .reveal-headline { font-size: 1.4rem; }
+      .detail-value { font-size: 0.875rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Aurora background -->
+<div class="aurora" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+
+<!-- SF Skyline silhouette (shown on reveal) -->
+<div class="sf-skyline" id="sf-skyline">
+  <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+    <g fill="rgba(26,58,92,0.12)">
+      <!-- Golden Gate towers -->
+      <rect x="180" y="20" width="14" height="140"/>
+      <rect x="260" y="20" width="14" height="140"/>
+      <!-- Bridge roadway -->
+      <rect x="180" y="70" width="94" height="8"/>
+      <!-- Cable curve approximation -->
+      <path d="M180,28 Q222,55 274,28" stroke="rgba(26,58,92,0.18)" stroke-width="3" fill="none"/>
+      <!-- Transamerica Pyramid -->
+      <polygon points="680,10 696,160 664,160"/>
+      <!-- City blocks left -->
+      <rect x="320" y="80" width="30" height="80"/>
+      <rect x="360" y="60" width="22" height="100"/>
+      <rect x="392" y="90" width="28" height="70"/>
+      <rect x="430" y="70" width="18" height="90"/>
+      <rect x="458" y="100" width="25" height="60"/>
+      <!-- City blocks right -->
+      <rect x="720" y="85" width="28" height="75"/>
+      <rect x="758" y="65" width="20" height="95"/>
+      <rect x="788" y="75" width="35" height="85"/>
+      <rect x="833" y="90" width="22" height="70"/>
+      <rect x="865" y="55" width="18" height="105"/>
+      <rect x="893" y="80" width="30" height="80"/>
+      <rect x="933" y="100" width="24" height="60"/>
+      <!-- Coit Tower -->
+      <rect x="1100" y="50" width="18" height="110"/>
+      <ellipse cx="1109" cy="50" rx="9" ry="14"/>
+      <!-- More skyline -->
+      <rect x="960" y="85" width="32" height="75"/>
+      <rect x="1002" y="70" width="20" height="90"/>
+      <rect x="1032" y="95" width="28" height="65"/>
+      <rect x="1070" y="80" width="18" height="80"/>
+    </g>
+    <!-- water -->
+    <rect x="0" y="148" width="1440" height="12" fill="rgba(42,95,143,0.10)" rx="0"/>
+  </svg>
+</div>
+
+<!-- Cable car flies across on reveal -->
+<div class="cable-car" id="cable-car" style="display:none">🚃</div>
+
+<div class="card">
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Your Quiz</span>
+        <span id="progress-count">1 / 7</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-label" id="q-label">Question 1</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options-wrap"></div>
+    <button class="next-btn" id="next-btn">Next →</button>
+  </div>
+
+  <!-- Reveal Screen -->
+  <div id="reveal-screen">
+    <div class="reveal-emoji">🌉</div>
+    <h1 class="reveal-headline">Pack your bags —<br>we're going to<br>San Francisco!</h1>
+    <p class="reveal-sub">
+      Yep, you heard that right. Just the two of us, the Golden Gate,
+      and a whole lot of adventures waiting. Here's what's in store:
+    </p>
+
+    <div class="trip-card">
+      <div class="trip-card-title">✈️ &nbsp;Trip Details &nbsp;· &nbsp;June 3 – 6, 2026</div>
+
+      <!-- Countdown -->
+      <div class="countdown-wrap">
+        <div class="countdown-title">⏳ Countdown to departure</div>
+        <div class="countdown-digits">
+          <div class="cd-unit"><div class="cd-number" id="cd-days">--</div><div class="cd-label">days</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-number" id="cd-hours">--</div><div class="cd-label">hours</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-number" id="cd-mins">--</div><div class="cd-label">mins</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-number" id="cd-secs">--</div><div class="cd-label">secs</div></div>
+        </div>
+      </div>
+      <div class="trip-details">
+
+        <div class="detail-row">
+          <div class="detail-icon">🛫</div>
+          <div>
+            <div class="detail-label">Departure — Wed, Jun 3</div>
+            <div class="detail-value">6:10 am BWI → 10:24 am SFO</div>
+            <div class="detail-label" style="margin-top:0.3rem">Delta DL 2601 / DL 361 &nbsp;·&nbsp; 1 stop (DTW) &nbsp;·&nbsp; 7h 14m</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="detail-row">
+          <div class="detail-icon">📅</div>
+          <div>
+            <div class="detail-label">Dates</div>
+            <div class="detail-value">June 3 – 6, 2026 &nbsp;·&nbsp; 4 days, 3 nights</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="detail-row">
+          <div class="detail-icon">🛬</div>
+          <div>
+            <div class="detail-label">Return — Sat, Jun 6</div>
+            <div class="detail-value">8:25 am SFO → 6:51 pm BWI</div>
+            <div class="detail-label" style="margin-top:0.3rem">Delta DL 640 / DL 2928 &nbsp;·&nbsp; 1 stop (ATL) &nbsp;·&nbsp; 7h 26m</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <p class="closing-note">
+      More surprises are on the way — just know that this trip is all yours. 🌟
+    </p>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "Do you ever feel like you're always the one planning the trips?",
+      options: [
+        { emoji: "🙋", label: "Uh, yes — always me",          reactions: ["😤","💪","🙋"] },
+        { emoji: "😤", label: "Every. Single. Time.",          reactions: ["😤","🔥","💥","😤"] },
+        { emoji: "😅", label: "I mean... kind of",             reactions: ["😅","🤷","🤔"] },
+        { emoji: "🤭", label: "I won't say anything",          reactions: ["🤫","👀","😶"] },
+      ]
+    },
+    {
+      text: "When you see a good flight deal, what do you do?",
+      options: [
+        { emoji: "📸", label: "Screenshot it and send it to everyone", reactions: ["📸","📱","✈️"] },
+        { emoji: "🤩", label: "I'm already mentally packing",           reactions: ["🧳","✨","🤩","⭐"] },
+        { emoji: "🤔", label: "Depends on the destination",             reactions: ["🤔","🗺️","🌍"] },
+        { emoji: "😴", label: "I scroll past, honestly",                reactions: ["😴","💤","💤","🛋️"] },
+      ]
+    },
+    {
+      text: "If you could leave on a trip tomorrow, what kind would it be?",
+      options: [
+        { emoji: "🏙️", label: "City trip — food, exploring, all of it", reactions: ["🏙️","🌆","✨","🍜"] },
+        { emoji: "🏖️", label: "Beach, sun, and absolutely nothing to do", reactions: ["🌊","🏖️","☀️","🍹"] },
+        { emoji: "🏔️", label: "Mountains, hiking, nature vibes",          reactions: ["🏔️","🌲","🎒","❄️"] },
+        { emoji: "🛁",  label: "Honestly just a hotel with a nice bathtub", reactions: ["🛁","🫧","🫧","😌"] },
+      ]
+    },
+    {
+      text: "Your perfect city has...",
+      options: [
+        { emoji: "🌁", label: "Moody weather, great coffee, and lots of character", reactions: ["☁️","☕","🌫️","🎶"] },
+        { emoji: "☀️", label: "Sunshine, beaches, warm everything",                  reactions: ["☀️","🌊","😎","🌴"] },
+        { emoji: "🗽", label: "Pure energy — loud, busy, never sleeping",             reactions: ["⚡","🎉","🏙️","🎊"] },
+        { emoji: "🌿", label: "Chill streets and zero traffic",                       reactions: ["🌿","😌","🌱","🍃"] },
+      ]
+    },
+    {
+      text: "Last question before the surprise — would you want to travel with me?",
+      options: [
+        { emoji: "😍", label: "Obviously, you're my favorite person", reactions: ["💕","🥰","💖","✨","💫"] },
+        { emoji: "🥹", label: "That's actually the sweetest question", reactions: ["🥹","💗","🫶","🌸"] },
+        { emoji: "✈️", label: "Yes — when are we leaving?",            reactions: ["✈️","🎉","🙌","🎊"] },
+        { emoji: "🤔", label: "Depends on how you pack...",            reactions: ["😂","🧳","😂","🤣"] },
+      ]
+    },
+    {
+      text: "Someone packs your bag and says \"we leave in 2 hours.\" Your reaction:",
+      options: [
+        { emoji: "🙋", label: "I'm already at the door, let's go",        reactions: ["🚪","🏃","✈️","💨"] },
+        { emoji: "😍", label: "This is the most romantic thing ever",      reactions: ["💕","😍","🌹","💝"] },
+        { emoji: "🧳", label: "Wait — did you pack the right things though?", reactions: ["😬","🧳","😅","🤞"] },
+        { emoji: "😂", label: "...where exactly are we going",              reactions: ["😂","🗺️","🤣","😂"] },
+      ]
+    },
+    {
+      text: "Okay, for real this time — how's life feeling right now?",
+      options: [
+        { emoji: "😄", label: "Pretty good, can't complain", reactions: ["😄","✌️","🌟"] },
+        { emoji: "🥰", label: "Really good actually",         reactions: ["🥰","💫","✨","🌸"] },
+        { emoji: "🤩", label: "Honestly amazing",             reactions: ["🤩","🎉","⭐","💫","🌟"] },
+        { emoji: "🙈", label: "Ask me again after this quiz lol", reactions: ["😂","🙈","🤭","😜"] },
+      ]
+    }
+  ];
+
+  let current = 0;
+  let selected = null;
+
+  const qLabel     = document.getElementById('q-label');
+  const qText      = document.getElementById('q-text');
+  const optWrap    = document.getElementById('options-wrap');
+  const nextBtn    = document.getElementById('next-btn');
+  const progFill   = document.getElementById('progress-fill');
+  const progCount  = document.getElementById('progress-count');
+  const quizScreen = document.getElementById('quiz-screen');
+  const revealScr  = document.getElementById('reveal-screen');
+
+  function renderQuestion() {
+    const q = questions[current];
+    selected = null;
+    nextBtn.style.display = 'none';
+
+    qLabel.textContent = `Question ${current + 1}`;
+    qText.textContent  = q.text;
+    progCount.textContent = `${current + 1} / ${questions.length}`;
+    progFill.style.width = `${((current) / questions.length) * 100}%`;
+
+    optWrap.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="option-emoji">${opt.emoji}</span><span>${opt.label}</span>`;
+      btn.addEventListener('click', () => selectOption(i));
+      optWrap.appendChild(btn);
+    });
+  }
+
+  function selectOption(i) {
+    selected = i;
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach((b, idx) => b.classList.toggle('selected', idx === i));
+    nextBtn.style.display = 'block';
+    nextBtn.textContent = current < questions.length - 1 ? 'Next →' : 'See the surprise 🎉';
+    spawnReactions(btns[i], questions[current].options[i].reactions);
+  }
+
+  function spawnReactions(btn, reactions) {
+    const rect = btn.getBoundingClientRect();
+    reactions.forEach((emoji, i) => {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'reaction-particle';
+        el.textContent = emoji;
+        const x = rect.left + rect.width * (0.15 + Math.random() * 0.7);
+        const y = rect.top  + rect.height * 0.3;
+        const drift = (Math.random() - 0.5) * 30;
+        el.style.cssText = `left:${x}px; top:${y}px; --drift:${drift}px;`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }, i * 90);
+    });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (selected === null) return;
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      showReveal();
+    }
+  });
+
+  function showReveal() {
+    progFill.style.width = '100%';
+
+    quizScreen.style.opacity = '0';
+    setTimeout(() => {
+      quizScreen.style.display = 'none';
+      revealScr.style.display = 'block';
+      requestAnimationFrame(() => {
+        revealScr.classList.add('visible');
+        launchConfetti();
+        startCountdown();
+        // SF skyline fades in
+        document.getElementById('sf-skyline').classList.add('visible');
+        // cable car rides across
+        const car = document.getElementById('cable-car');
+        car.style.display = 'block';
+      });
+    }, 300);
+  }
+
+  function startCountdown() {
+    const target = new Date('2026-06-03T00:00:00');
+
+    function tick() {
+      const now  = new Date();
+      const diff = target - now;
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent  = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent  = '00';
+        document.getElementById('cd-secs').textContent  = '00';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000)  / 60000);
+      const s = Math.floor((diff % 60000)    / 1000);
+      document.getElementById('cd-days').textContent  = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent  = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent  = String(s).padStart(2, '0');
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  function launchConfetti() {
+    const colors = ['#c9a84c', '#1a3a5c', '#2a5f8f', '#f0d080', '#e07b39', '#fff'];
+    for (let i = 0; i < 80; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left: ${Math.random() * 100}vw;
+          top: -10px;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          width: ${6 + Math.random() * 6}px;
+          height: ${6 + Math.random() * 6}px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+          animation-duration: ${2 + Math.random() * 2.5}s;
+          animation-delay: ${Math.random() * 0.5}s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      }, i * 30);
+    }
+  }
+
+  renderQuestion();
+</script>
+</body>
+</html>
